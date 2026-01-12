@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50代からの『私らしく生きる』未来ロードマップ</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #d88395; /* 落ち着いたローズピンク */
+            --secondary-color: #f7e6e3; /* 優しいサクラ色 */
+            --accent-color: #b56576; /* 深いローズ */
+            --text-color: #5d4037; /* 柔らかいブラウン */
+            --bg-color: #fff9f5; /* 温かみのあるアイボリー */
+            --card-bg: #ffffff;
+            --success-color: #81c784;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ヘッダー */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(216, 131, 149, 0.1);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: #8d6e63;
+        }
+
+        /* チェックリストエリア */
+        .check-section {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            margin-top: 0;
+        }
+
+        .category-group {
+            margin-bottom: 30px;
+        }
+
+        .category-header {
+            font-weight: bold;
+            color: var(--text-color);
+            background-color: var(--secondary-color);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .checkbox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            position: relative;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkbox-item label {
+            display: block;
+            background-color: #fff;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 15px 15px 15px 45px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        .checkbox-item label::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+
+        .checkbox-item input:checked + label {
+            border-color: var(--primary-color);
+            background-color: #fff0f3;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .checkbox-item input:checked + label::before {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='18px' height='18px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 診断ボタン */
+        .btn-area {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .analyze-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(181, 101, 118, 0.4);
+            font-weight: bold;
+            letter-spacing: 0.05em;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            background-color: #a04e60;
+            box-shadow: 0 6px 20px rgba(181, 101, 118, 0.5);
+        }
+
+        /* 診断結果エリア */
+        #result-area {
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .total-advice-box {
+            text-align: center;
+            margin-bottom: 40px;
+            background-color: #fff9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px dashed var(--primary-color);
+        }
+
+        .total-advice-title {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .total-advice-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        /* ロードマップ */
+        .roadmap-container {
+            margin-top: 40px;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .roadmap-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 15px;
+            width: 4px;
+            background-color: var(--secondary-color);
+            border-radius: 2px;
+        }
+
+        .phase-item {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .phase-marker {
+            position: absolute;
+            left: -38px;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 0 5px white;
+        }
+
+        .phase-content {
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .phase-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phase-period {
+            font-size: 0.8rem;
+            background-color: #eee;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #666;
+        }
+
+        .phase-todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .phase-todo-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .phase-todo-list li::before {
+            content: '✔';
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        /* 詳細アドバイスリスト */
+        .detail-advice-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .detail-item {
+            background-color: #fcfcfc;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .detail-item h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+
+        .detail-item p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        /* フッターリンク */
+        .footer-links {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .link-btn {
+            display: inline-block;
+            background-color: #8d6e63;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .link-btn:hover {
+            background-color: #6d4c41;
+            transform: translateY(-2px);
+        }
+
+        .link-btn.line {
+            background-color: #06C755;
+            box-shadow: 0 4px 10px rgba(6, 199, 85, 0.3);
+        }
+        .link-btn.line:hover {
+            background-color: #05b34c;
+            box-shadow: 0 6px 15px rgba(6, 199, 85, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .checkbox-list { grid-template-columns: 1fr; }
+            .result-card { padding: 20px; }
+            .total-advice-box { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>50代からの「私らしく生きる」<br>未来ロードマップ作成</h1>
+        <p>今のあなたの「モヤモヤ」をチェックしてください。<br>あなただけの解決プランと未来地図をお作りします。</p>
+    </header>
+
+    <!-- チェックリストエリア -->
+    <div class="check-section">
+        <h2 class="section-title">今の気になることは？（複数選択可）</h2>
+
+        <!-- カテゴリ: お金 -->
+        <div class="category-group">
+            <span class="category-header">💰 お金のこと</span>
+            <div class="checkbox-list">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="m1" value="money" data-advice="老後資金の不安">
+                    <label for="m1">老後2000万円問題などが漠然と不安</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="m2" value="money" data-advice="貯金不足">
+                    <label for="m2">貯金があまりできておらず焦っている</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="m3" value="money" data-advice="投資未経験">
+                    <label for="m3">投資（NISA等）を始めたいが怖い</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- カテゴリ: 健康・体調 -->
+        <div class="category-group">
+            <span class="category-header">🌿 健康・体調のこと</span>
+            <div class="checkbox-list">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="h1" value="health" data-advice="慢性疲労">
+                    <label for="h1">疲れが取れない・あちこち痛い</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="h2" value="menopause" data-advice="メンタル不調">
+                    <label for="h2">イライラや気分の落ち込みがある（更年期？）</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="h3" value="health" data-advice="将来の病気">
+                    <label for="h3">将来大きな病気をしないか心配</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- カテゴリ: 仕事・生きがい -->
+        <div class="category-group">
+            <span class="category-header">💻 仕事・生きがいのこと</span>
+            <div class="checkbox-list">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="w1" value="work" data-advice="キャリアの限界">
+                    <label for="w1">今の仕事をいつまで続けるか悩む</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="w2" value="work" data-advice="新しい挑戦">
+                    <label for="w2">新しいこと（副業・趣味）を始めたい</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- カテゴリ: 家族・介護 -->
+        <div class="category-group">
+            <span class="category-header">🤝 家族・介護のこと</span>
+            <div class="checkbox-list">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="c1" value="care" data-advice="親の老い">
+                    <label for="c1">親が弱ってきて、そろそろ介護が心配</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="c2" value="care" data-advice="介護疲れ">
+                    <label for="c2">現在介護中で、心身ともにしんどい</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-area">
+            <button class="analyze-btn" onclick="diagnose()">診断してロードマップを作る</button>
+        </div>
+    </div>
+
+    <!-- 診断結果エリア -->
+    <div id="result-area">
+        <div class="result-card">
+            <h2 class="section-title">あなたの診断結果＆処方箋</h2>
+            
+            <!-- トータルアドバイス -->
+            <div class="total-advice-box">
+                <div id="total-title" class="total-advice-title"></div>
+                <div id="total-text" class="total-advice-text"></div>
+            </div>
+
+            <!-- カテゴリ別アドバイス -->
+            <h3 style="color:#5d4037; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;">📌 あなたのための個別アドバイス</h3>
+            <div id="detail-list" class="detail-advice-list" style="margin-bottom:40px;">
+                <!-- JSで生成 -->
+            </div>
+
+            <!-- 未来ロードマップ -->
+            <h3 style="color:#5d4037; font-size:1.1rem; border-bottom:1px solid #eee; padding-bottom:10px;">🗺️ 50代からの未来ロードマップ</h3>
+            <div class="roadmap-container">
+                <!-- Phase 1 -->
+                <div class="phase-item">
+                    <div class="phase-marker">1</div>
+                    <div class="phase-content">
+                        <div class="phase-title">現状把握とデトックス期 <span class="phase-period">現在〜半年</span></div>
+                        <ul class="phase-todo-list" id="phase1-list">
+                            <li>まずは心と体の「疲れ」を認めて休む</li>
+                            <!-- 動的追加 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Phase 2 -->
+                <div class="phase-item">
+                    <div class="phase-marker">2</div>
+                    <div class="phase-content">
+                        <div class="phase-title">基盤作りと種まき期 <span class="phase-period">半年〜3年</span></div>
+                        <ul class="phase-todo-list" id="phase2-list">
+                            <li>不要なものを手放し、身軽になる</li>
+                            <!-- 動的追加 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="phase-item">
+                    <div class="phase-marker">3</div>
+                    <div class="phase-content">
+                        <div class="phase-title">自分らしいスタイルの確立期 <span class="phase-period">3年〜60代</span></div>
+                        <ul class="phase-todo-list" id="phase3-list">
+                            <li>「会社」ではなく「自分」主体の働き方へシフト</li>
+                            <li>長く続けられる趣味やコミュニティを持つ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer-links">
+        <p style="font-size:0.9rem; margin-bottom:15px;">一人で抱え込まず、専門家に頼るのも勇気です。</p>
+        <a href="https://k4wda98l.autosns.app/line" class="link-btn line" target="_blank">こもれびサロンで相談する</a>
+    </div>
+</div>
+
+<script>
+    // アドバイスデータベース
+    const adviceDB = {
+        "老後資金の不安": "まずは「ねんきん定期便」を確認し、見込み額を知るだけで不安の正体が見えてきます。",
+        "貯金不足": "固定費（スマホ・保険）を1つ見直すだけでOK。50代は「貯めどき」のラストチャンスです。",
+        "投資未経験": "つみたてNISAの口座開設だけしてみましょう。月数千円からで十分です。",
+        "慢性疲労": "無理な運動より「質の良い睡眠」を。寝る1時間前のスマホ断ちを試してみてください。",
+        "メンタル不調": "それはホルモンのせい。あなたの性格ではありません。辛い時は婦人科へ。",
+        "将来の病気": "検診は「悪いところを探す」のではなく「安心を買う」イベントと考えましょう。",
+        "キャリアの限界": "60代以降の働き方を妄想し、今の仕事で「得意なこと」だけを磨きましょう。",
+        "新しい挑戦": "いきなり会社を辞めず、週末だけの小さな「実験（副業・ボランティア）」を始めましょう。",
+        "親の老い": "親の住む地域の「地域包括支援センター」の場所をメモしておくだけで安心材料になります。",
+        "介護疲れ": "介護はプロの手を借りることが最大の親孝行。「冷たい娘」と思われても自分を守ってください。"
+    };
+
+    // ロードマップ用データ（カテゴリ別追加項目）
+    const roadmapDB = {
+        money: {
+            p1: "家計簿アプリ等で1ヶ月の支出を「見える化」する",
+            p2: "iDeCoやNISAで「お金に働いてもらう」仕組みを作る"
+        },
+        health: {
+            p1: "健康診断・検診の予約を入れる",
+            p2: "「かかりつけ医」を見つけ、些細な不調を相談できる関係を作る"
+        },
+        menopause: {
+            p1: "「今はそういう時期」と割り切り、家族にも宣言する",
+            p2: "自分に合うリラックス法（アロマ、漢方など）を見つける"
+        },
+        work: {
+            p1: "仕事の棚卸しをし、ストレスの源を特定する",
+            p2: "興味のある分野のセミナーや勉強会に参加してみる"
+        },
+        care: {
+            p1: "親の預金通帳や保険証の保管場所をさりげなく確認する",
+            p2: "ケアマネジャーや兄弟と「いざという時」の役割分担を話す"
+        }
+    };
+
+    function diagnose() {
+        // チェックされた項目を取得
+        const checkedBoxes = document.querySelectorAll('.checkbox-item input:checked');
+        
+        if (checkedBoxes.length === 0) {
+            alert("今の気になることを1つ以上選んでください🌸");
+            return;
+        }
+
+        // 集計
+        let categories = { money: 0, health: 0, menopause: 0, work: 0, care: 0 };
+        let selectedAdviceKeys = [];
+
+        checkedBoxes.forEach(box => {
+            categories[box.value]++;
+            selectedAdviceKeys.push(box.getAttribute('data-advice'));
+        });
+
+        // 1. トータルアドバイスの生成
+        // 最もチェックが多いカテゴリを特定
+        let maxCount = 0;
+        let mainCategory = '';
+        for (let key in categories) {
+            if (categories[key] > maxCount) {
+                maxCount = categories[key];
+                mainCategory = key;
+            }
+        }
+
+        const totalAdviceData = {
+            money: { title: "💰 マネープラン優先タイプ", text: "将来のお金に対する不安が強いようです。見えない不安は、数字にして「見える化」するだけで8割解決します。まずは現状把握から始め、少しずつ「守りながら増やす」体制を整えていきましょう。" },
+            health: { title: "🌿 メンテナンス優先タイプ", text: "お疲れが溜まっているようです。体は正直です。「今は休む時期」と割り切り、自分を労わることを最優先にしてください。健康こそが、これからの人生を楽しむ最大の資本です。" },
+            menopause: { title: "💆‍♀️ ゆらぎケア優先タイプ", text: "心と体の変化に戸惑いを感じている時期ですね。これは「新しい自分」に生まれ変わるための準備期間です。無理に抗わず、波に身を任せて、自分を甘やかしてあげてください。" },
+            work: { title: "💻 キャリア再設計タイプ", text: "これからの生き方・働き方を模索している素晴らしい時期です。会社のためではなく「自分の人生のため」にどう働くか。焦らず、小さな実験を繰り返しながら、次なるステージを探していきましょう。" },
+            care: { title: "🤝 家族ケア優先タイプ", text: "ご家族のことで心が占められているようです。あなたが倒れてしまっては元も子もありません。「助けて」と言うことは、弱さではなく賢さです。プロの手を借りて、自分の時間も確保してください。" },
+            default: { title: "🌸 ライフバランス調整タイプ", text: "いろいろなことが重なり、少し混乱しているかもしれませんね。全てを完璧にこなす必要はありません。まずは「今日一日を心地よく過ごす」ことだけを目標に、一つずつ紐解いていきましょう。" }
+        };
+
+        const mainAdvice = totalAdviceData[mainCategory] || totalAdviceData['default'];
+        document.getElementById('total-title').textContent = mainAdvice.title;
+        document.getElementById('total-text').textContent = mainAdvice.text;
+
+        // 2. 個別アドバイスのリスト生成
+        const detailList = document.getElementById('detail-list');
+        detailList.innerHTML = '';
+        selectedAdviceKeys.forEach(key => {
+            const div = document.createElement('div');
+            div.className = 'detail-item';
+            div.innerHTML = `<h4>${key}</h4><p>${adviceDB[key]}</p>`;
+            detailList.appendChild(div);
+        });
+
+        // 3. ロードマップの生成
+        // ベースのリストを取得し、リセット
+        const p1List = document.getElementById('phase1-list');
+        const p2List = document.getElementById('phase2-list');
+        // デフォルト項目のみ残す（今回はシンプルに全リセットして再構築）
+        p1List.innerHTML = '<li>まずは心と体の「疲れ」を認めて休む</li>';
+        p2List.innerHTML = '<li>不要なものを手放し、身軽になる</li>';
+
+        // チェックされたカテゴリに基づいてロードマップに行を追加（重複排除）
+        let addedCategories = [];
+        checkedBoxes.forEach(box => {
+            const cat = box.value;
+            if (!addedCategories.includes(cat) && roadmapDB[cat]) {
+                p1List.innerHTML += `<li>${roadmapDB[cat].p1}</li>`;
+                p2List.innerHTML += `<li>${roadmapDB[cat].p2}</li>`;
+                addedCategories.push(cat);
+            }
+        });
+
+        // 表示アニメーション
+        const resultArea = document.getElementById('result-area');
+        resultArea.style.display = 'block';
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
